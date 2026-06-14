@@ -36,8 +36,6 @@
 #define GPIO_PORTFH_BASE_ADDR   0x4005D000
 
 
-static inline GPIO_TypeDef* GET_GPIO_BASE(PORT_TYPE type, GPIO_PORT port);
-
 typedef enum {
     APB,
     AHB
@@ -86,6 +84,8 @@ typedef struct {
     volatile uint32_t ADCCTL;       //0x530
     volatile uint32_t DMACTL;       //0x534
 } GPIO_TypeDef;
+
+static inline GPIO_TypeDef* GET_GPIO_BASE(PORT_TYPE type, GPIO_PORT port);
 
 void GPIO_Init(GPIO_PORT port, PORT_TYPE type, uint8_t pin, PIN_DIR direction);
 

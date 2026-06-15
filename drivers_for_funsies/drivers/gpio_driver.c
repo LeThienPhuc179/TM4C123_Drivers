@@ -71,6 +71,36 @@ GPIO_Init(GPIO_PORT port, PORT_TYPE type, uint8_t pin, PIN_DIR direction){
     return;
 }
 
+//TODO
+//
+void GPIO_Interrupt_Init(GPIO_PORT port, uint8_t mask, INT_ATTR attr){
+    GPIO_TypeDef *gpio_port = GET_GPIO_BASE(APB, port);
+    gpio_port -> IM &= ~mask;
+    gpio_port -> IS &= ~mask;
+    if (attr == BOTH_EDGE){
+        gpio_port -> IBE |= mask;
+        
+    } else {
+        gpio_port -> IBE &= ~mask;
+        if (attr == POS_EDGE){
+            gpio_port -> IEV |= mask;
+            
+        } else {
+            gpio_port -> IEV &= ~mask;
+            
+        }
+    }
+    gpio_port -> IM |= mask;
+
+    if (port != PORT_F){ 
+        (*((volatile uint32_t *)(CORE_PERIPH_BASE_ADDR + EN0))) |= (1U << port);
+        
+    } else {
+        (*((volatile uint32_t *)(CORE_PERIPH_BASE_ADDR + EN0))) |= (1U << 30);
+    }
+
+}
+
 
 //APB READ
 uint8_t read_pin(GPIO_PORT port, uint8_t pin){

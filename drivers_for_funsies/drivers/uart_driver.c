@@ -31,5 +31,5 @@ UART0_Init(){
     } while (PR_UART == 0);
 
     UART_TypeDef *uart_port = GET_UART_BASE(UART0);
-
+    
 }

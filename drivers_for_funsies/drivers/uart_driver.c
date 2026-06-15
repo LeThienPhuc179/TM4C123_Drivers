@@ -23,7 +23,13 @@ GET_UART_BASE(UART_MODULE uartN){
 }
 
 void
-UART_Init(UART_MODULE uartN){
-    (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + RCGCUART))) |= (1U << uartN);
-    uint32_t 
+UART0_Init(){
+    (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + RCGCUART))) |= (1U << 0);
+    uint32_t PR_UART =  (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + PRUART))) & (1U << 0);
+    do {
+        PR_UART =  (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + PRUART))) & (1U << 0);
+    } while (PR_UART == 0);
+
+    UART_TypeDef *uart_port = GET_UART_BASE(UART0);
+
 }

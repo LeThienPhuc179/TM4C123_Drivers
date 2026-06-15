@@ -4,6 +4,8 @@
 #include <stdbool.h>
 #include <assert.h>
 
+//TODO: WRITE PROPER ASSERT() STATEMENTS TO CHECK THE ARGUMENTS
+
 static GPIO_TypeDef* const APB_TABLE[] = {
     [PORT_A] = (GPIO_TypeDef *)GPIO_PORTAP_BASE_ADDR,
     [PORT_B] = (GPIO_TypeDef *)GPIO_PORTBP_BASE_ADDR,
@@ -57,7 +59,7 @@ GPIO_Init(GPIO_PORT port, PORT_TYPE type, uint8_t pin, PIN_DIR direction){
                 gpio_port -> PUR |= (1U << pin);
 
             } else if (direction == INPUT_PULLDOWN){
-                //COnfigure PULL_DOWN
+                //Configure PULL_DOWN
                 gpio_port -> PDR |= (1U << pin);
             }
         }
@@ -67,35 +69,6 @@ GPIO_Init(GPIO_PORT port, PORT_TYPE type, uint8_t pin, PIN_DIR direction){
         gpio_port->DIR |= (1U << pin);
     }
     return;
-}
-
-//TODO
-//
-void GPIO_Interrupt_Init(GPIO_PORT port, uint8_t mask, INT_ATTR attr){
-    GPIO_TypeDef *gpio_port = GET_GPIO_BASE(APB, port);
-    gpio_port -> IM &= ~mask;
-    gpio_port -> IS &= ~mask;
-    if (attr == BOTH_EDGE){
-        gpio_port -> IBE |= mask;
-        
-    } else {
-        gpio_port -> IBE &= ~mask;
-        if (attr == POS_EDGE){
-            gpio_port -> IEV |= mask;
-            
-        } else {
-            gpio_port -> IEV &= ~mask;
-            
-        }
-    }
-    gpio_port -> IM |= mask;
-
-    if (port != PORT_F){ 
-        (*((volatile uint32_t *)(CORE_PERIPH_BASE_ADDR + EN0))) |= (1U << port);
-    } else {
-        (*((volatile uint32_t *)(CORE_PERIPH_BASE_ADDR + EN0))) |= (1U << 30);
-    }
-
 }
 
 

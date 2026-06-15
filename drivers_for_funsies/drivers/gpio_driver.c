@@ -2,6 +2,7 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+#include <stddef.h> 
 #include <assert.h>
 
 //TODO: WRITE PROPER ASSERT() STATEMENTS TO CHECK THE ARGUMENTS

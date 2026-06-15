@@ -11,6 +11,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#include "interrupt.h"
+
 #define CORE_PERIPH_BASE_ADDR   0xE000E000
 #define EN0                     0x100
 #define EN1                     0x104

@@ -1,4 +1,5 @@
 #include "uart_driver.h"
+#include "gpio_driver.h"
 
 #include <stdint.h>
 #include <stdbool.h>
@@ -24,12 +25,31 @@ GET_UART_BASE(UART_MODULE uartN){
 
 void
 UART0_Init(){
-    (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + RCGCUART))) |= (1U << 0);
+    //Enabling UART0 Module
+    (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + RCGCUART))) |= (1U << UART0);
     uint32_t PR_UART =  (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + PRUART))) & (1U << 0);
     do {
-        PR_UART =  (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + PRUART))) & (1U << 0);
+        PR_UART = (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + PRUART))) & (1U << 0);
     } while (PR_UART == 0);
 
+    //Enabling GPIOA for AFSEL
+    (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + RCGCGPIO))) |= (1U << PORT_A);
+    uint32_t PR_GPIO = (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + PR_GPIO))) & (1U << 0);
+    do {
+        PR_GPIO = (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + PR_GPIO))) & (1U << 0); 
+    } while (PR_GPIO == 0);
+
+    //AFSEL Bit Enabling
+    GPIO_TypeDef *gpio_port = GET_GPIO_BASE(APB, PORT_A);
+    gpio_port->DEN |= 0x3;      //Enabling PA0 and PA1 as Digital Pins
+    gpio_port->AFSEL |= 0x3;    //Enabling PA0 and PA1 Alternate Function Bits
+    gpio_port->PCTL |= 0x11;    //Enabling PA0 and PA1 as UART0 Pins through PCTL
+
     UART_TypeDef *uart_port = GET_UART_BASE(UART0);
-    
+    uart_port->CTL &= ~(1U);
+    uart_port->IBRD = 8;
+    uart_port->FBRD = 44;
+    uart_port->LCRH  = 0x60;
+    (*(volatile uint32_t *)((uint8_t *)uart_port + 0xFC8)) = 0;
+    uart_port->CTL |= (0x301U);
 }

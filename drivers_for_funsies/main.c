@@ -4,7 +4,8 @@
 #include "drivers/gpio_driver.h"
 
 void GPIO_F_HANDLER(void){
-	(*((volatile uint32_t *)(0x4002541C))) |= 0x10;
+	GPIO_TypeDef *gpio_f = GET_GPIO_BASE(APB, PORT_F);
+	gpio_f->ICR |= 0x10;
 }
 
 int main(void)
@@ -19,5 +20,4 @@ int main(void)
 	while (1){
 		output_field(PORT_F,0xE,1);
 	}
-	return 0;
 }

@@ -7,6 +7,17 @@
 
 //TODO: WRITE PROPER ASSERT() STATEMENTS TO CHECK THE ARGUMENTS
 
+static inline GPIO_TypeDef* GET_GPIO_BASE(PORT_TYPE type, GPIO_PORT port){
+    GPIO_TypeDef *base_addr = NULL;
+    if (type == AHB){
+        base_addr = AHB_TABLE[port];
+    } else {
+        base_addr = APB_TABLE[port];
+    }
+    return base_addr;
+};
+
+
 void
 GPIO_Init(GPIO_PORT port, PORT_TYPE type, uint8_t pin, PIN_DIR direction){
     (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + RCGCGPIO))) |= (1U << port);
@@ -41,8 +52,8 @@ GPIO_Init(GPIO_PORT port, PORT_TYPE type, uint8_t pin, PIN_DIR direction){
     return;
 }
 
-//TODO
-//
+
+
 void GPIO_Interrupt_Init(GPIO_PORT port, uint8_t mask, INT_ATTR attr){
     GPIO_TypeDef *gpio_port = GET_GPIO_BASE(APB, port);
     gpio_port -> IM &= ~mask;
@@ -70,6 +81,7 @@ void GPIO_Interrupt_Init(GPIO_PORT port, uint8_t mask, INT_ATTR attr){
     }
 
 }
+
 
 
 //APB READ

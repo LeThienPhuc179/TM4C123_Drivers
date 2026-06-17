@@ -7,37 +7,6 @@
 
 //TODO: WRITE PROPER ASSERT() STATEMENTS TO CHECK THE ARGUMENTS
 
-static GPIO_TypeDef* const APB_TABLE[] = {
-    [PORT_A] = (GPIO_TypeDef *)GPIO_PORTAP_BASE_ADDR,
-    [PORT_B] = (GPIO_TypeDef *)GPIO_PORTBP_BASE_ADDR,
-    [PORT_C] = (GPIO_TypeDef *)GPIO_PORTCP_BASE_ADDR,
-    [PORT_D] = (GPIO_TypeDef *)GPIO_PORTDP_BASE_ADDR,
-    [PORT_E] = (GPIO_TypeDef *)GPIO_PORTEP_BASE_ADDR,
-    [PORT_F] = (GPIO_TypeDef *)GPIO_PORTFP_BASE_ADDR,
-};
-
-
-static GPIO_TypeDef* const AHB_TABLE[] = {
-    [PORT_A] = (GPIO_TypeDef *)GPIO_PORTAH_BASE_ADDR,
-    [PORT_B] = (GPIO_TypeDef *)GPIO_PORTBH_BASE_ADDR,
-    [PORT_C] = (GPIO_TypeDef *)GPIO_PORTCH_BASE_ADDR,
-    [PORT_D] = (GPIO_TypeDef *)GPIO_PORTDH_BASE_ADDR,
-    [PORT_E] = (GPIO_TypeDef *)GPIO_PORTEH_BASE_ADDR,
-    [PORT_F] = (GPIO_TypeDef *)GPIO_PORTFH_BASE_ADDR,
-};
-
-
-static inline GPIO_TypeDef* 
-GET_GPIO_BASE(PORT_TYPE type, GPIO_PORT port){
-    GPIO_TypeDef *base_addr = NULL;
-    if (type == AHB){
-        base_addr = AHB_TABLE[port];
-    } else {
-        base_addr = APB_TABLE[port];
-    }
-    return base_addr;
-};
-
 void
 GPIO_Init(GPIO_PORT port, PORT_TYPE type, uint8_t pin, PIN_DIR direction){
     (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + RCGCGPIO))) |= (1U << port);

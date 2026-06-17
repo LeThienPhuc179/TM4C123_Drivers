@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <assert.h>
 
 static UART_TypeDef* const UART_TABLE[] = {
@@ -34,10 +35,10 @@ UART0_Init(uint32_t IntegerDivisor, uint32_t FractionalDivisor){
 
     //Enabling GPIOA for AFSEL
     (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + RCGCGPIO))) |= (1U << PORT_A);
-    uint32_t PR_GPIO = (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + PR_GPIO))) & (1U << 0);
+    uint32_t PR = (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + PRGPIO))) & (1U << 0);
     do {
-        PR_GPIO = (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + PR_GPIO))) & (1U << 0); 
-    } while (PR_GPIO == 0);
+        PR = (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + PRGPIO))) & (1U << 0);
+    } while (PR == 0);
 
     //AFSEL Bit Enabling
     GPIO_TypeDef *gpio_port = GET_GPIO_BASE(APB, PORT_A);

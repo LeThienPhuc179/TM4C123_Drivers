@@ -29,7 +29,7 @@ typedef struct {
     volatile uint32_t _reserved[4]; //padding
     volatile uint32_t FR;       //0x018
     volatile uint32_t ILPR;     //0x020
-    volatile uint32_t BRD;      //0x024
+    volatile uint32_t IBRD;      //0x024
     volatile uint32_t FBRD;     //0x028
     volatile uint32_t LCRH;     //0x02C
     volatile uint32_t CTL;      //0x030
@@ -51,7 +51,10 @@ typedef enum {
     UART6 = 6,
     UART7 = 7
 } UART_MODULE;
+//Baud Rate 115200: Int = 8, Fract = 44
+void UART_Init(uint32_t IntegerDivisor, uint32_t FractionalDivisor);
 
-void UART_Init(UART_MODULE uartN);
+void    output_char(UART_MODULE uartN, uint8_t val);
+uint8_t read_char(UART_MODULE uartN);
 
 #endif

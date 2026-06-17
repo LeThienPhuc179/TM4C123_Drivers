@@ -24,7 +24,7 @@ GET_UART_BASE(UART_MODULE uartN){
 }
 
 void
-UART0_Init(){
+UART0_Init(uint32_t IntegerDivisor, uint32_t FractionalDivisor){
     //Enabling UART0 Module
     (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + RCGCUART))) |= (1U << UART0);
     uint32_t PR_UART =  (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + PRUART))) & (1U << 0);
@@ -45,11 +45,22 @@ UART0_Init(){
     gpio_port->AFSEL |= 0x3;    //Enabling PA0 and PA1 Alternate Function Bits
     gpio_port->PCTL |= 0x11;    //Enabling PA0 and PA1 as UART0 Pins through PCTL
 
-    UART_TypeDef *uart_port = GET_UART_BASE(UART0);
+    UART_TypeDef *uart_port = GET_UART_BASE(UART0);     //Baud Rate 115200: 
+                                                        //Int = 8, Fract = 44
     uart_port->CTL &= ~(1U);
-    uart_port->IBRD = 8;
-    uart_port->FBRD = 44;
+    uart_port->IBRD = IntegerDivisor;
+    uart_port->FBRD = FractionalDivisor;
     uart_port->LCRH  = 0x60;
     (*(volatile uint32_t *)((uint8_t *)uart_port + 0xFC8)) = 0;
     uart_port->CTL |= (0x301U);
+}
+
+void output_char(UART_MODULE uartN, uint8_t val){
+
+}
+
+uint8_t read_char(UART_MODULE uartN){
+
+
+    return 0;
 }

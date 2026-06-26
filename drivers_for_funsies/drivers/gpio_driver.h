@@ -107,16 +107,7 @@ static GPIO_TypeDef* const AHB_TABLE[] = {
     [PORT_F] = (GPIO_TypeDef *)GPIO_PORTFH_BASE_ADDR,
 };
 
-static inline GPIO_TypeDef* GET_GPIO_BASE(PORT_TYPE type, GPIO_PORT port){
-    GPIO_TypeDef *base_addr = NULL;
-    if (type == AHB){
-        base_addr = AHB_TABLE[port];
-    } else {
-        base_addr = APB_TABLE[port];
-    }
-    return base_addr;
-};
-
+static inline GPIO_TypeDef* GET_GPIO_BASE(PORT_TYPE type, GPIO_PORT port);
 
 void GPIO_Init(GPIO_PORT port, PORT_TYPE type, uint8_t pin, PIN_DIR direction);
 
@@ -134,19 +125,18 @@ typedef enum {
 void GPIO_Interrupt_Init(GPIO_PORT port, uint8_t mask, INT_ATTR attr);
 
 
+
 // DEFAULT APB PORTS
 uint8_t read_pin    (GPIO_PORT port, uint8_t pin);
 
 uint8_t read_field  (GPIO_PORT port, uint8_t mask);
 uint8_t read_port   (GPIO_PORT port);
-
 uint8_t read_pin_AHB    (GPIO_PORT port, uint8_t pin);
 uint8_t read_field_AHB  (GPIO_PORT port, uint8_t mask);
 uint8_t read_port_AHB   (GPIO_PORT port);  
 
 
 //DEFAULT APB PORTS
-
 //  output_pin: output 0 if val is 0, 1 if otherwise
 void output_pin     (GPIO_PORT port, uint8_t pin, uint8_t val);
 //output_field: mask to pick which pins being affected, 
@@ -155,6 +145,7 @@ void output_field   (GPIO_PORT port, uint8_t mask, uint8_t val);
 //output_port: for funsies, no one will ever use this
 //            This is prolly the most useless function of them all
 void output_port    (GPIO_PORT port, uint8_t val);
+
 
 //AHB PORTS BECAUSE WHY NOT
 void output_pin_AHB     (GPIO_PORT port, uint8_t pin, uint8_t val);

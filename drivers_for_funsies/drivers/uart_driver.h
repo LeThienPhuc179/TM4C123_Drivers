@@ -55,7 +55,7 @@ typedef enum {
 //Baud Rate 115200: Int = 8, Fract = 44
 void UART0_Init(uint32_t IntegerDivisor, uint32_t FractionalDivisor);
 
-void    output_char(UART_MODULE uartN, uint8_t val);
-uint8_t read_char(UART_MODULE uartN);
+void    output_char(UART_MODULE uartN, char val);
+char    read_char(UART_MODULE uartN);
 
 #endif

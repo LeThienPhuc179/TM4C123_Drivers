@@ -12,13 +12,11 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-
 #define CORE_PERIPH_BASE_ADDR   0xE000E000
 #define EN0                     0x100
 #define EN1                     0x104
 #define EN2                     0x108
 #define EN3                     0x10C
-
 
 #define SYS_CONTROL_BASE_ADDR   0x400FE000
 #define RCGCGPIO                0x608
@@ -60,31 +58,31 @@ typedef enum {
 }PIN_DIR;
 
 typedef struct {
-    volatile uint32_t DR[256];      //0x000 to 0x3FC
-    volatile uint32_t DIR;          //0x400
-    volatile uint32_t IS;           //0x404
-    volatile uint32_t IBE;          //0x408
-    volatile uint32_t IEV;          //0x40C
-    volatile uint32_t IM;           //0x410
-    volatile uint32_t RIS;          //0x414
-    volatile uint32_t MIS;          //0x418
-    volatile uint32_t ICR;          //0x41C
-    volatile uint32_t AFSEL;        //0x420
-    volatile uint32_t _reserved[55];//padding to 0x500
-    volatile uint32_t DR2R;         //0x500
-    volatile uint32_t DR4R;         //0x504
-    volatile uint32_t DR8R;         //0x508
-    volatile uint32_t ODR;          //0x50C
-    volatile uint32_t PUR;          //0x510
-    volatile uint32_t PDR;          //0x514
-    volatile uint32_t SLR;          //0x518
-    volatile uint32_t DEN;          //0x51C
-    volatile uint32_t LOCK;         //0x520
-    volatile uint32_t CR;           //0x524
-    volatile uint32_t AMSEL;        //0x528
-    volatile uint32_t PCTL;         //0x52C
-    volatile uint32_t ADCCTL;       //0x530
-    volatile uint32_t DMACTL;       //0x534
+    uint32_t DR[256];      //0x000 to 0x3FC
+    uint32_t DIR;          //0x400
+    uint32_t IS;           //0x404
+    uint32_t IBE;          //0x408
+    uint32_t IEV;          //0x40C
+    uint32_t IM;           //0x410
+    uint32_t RIS;          //0x414
+    uint32_t MIS;          //0x418
+    uint32_t ICR;          //0x41C
+    uint32_t AFSEL;        //0x420
+    uint32_t _reserved[55];//padding to 0x500
+    uint32_t DR2R;         //0x500
+    uint32_t DR4R;         //0x504
+    uint32_t DR8R;         //0x508
+    uint32_t ODR;          //0x50C
+    uint32_t PUR;          //0x510
+    uint32_t PDR;          //0x514
+    uint32_t SLR;          //0x518
+    uint32_t DEN;          //0x51C
+    uint32_t LOCK;         //0x520
+    uint32_t CR;           //0x524
+    uint32_t AMSEL;        //0x528
+    uint32_t PCTL;         //0x52C
+    uint32_t ADCCTL;       //0x530
+    uint32_t DMACTL;       //0x534
 } GPIO_TypeDef;
 
 

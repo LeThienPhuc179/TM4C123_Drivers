@@ -56,7 +56,7 @@ UART0_Init(uint32_t IntegerDivisor, uint32_t FractionalDivisor){
     uart_port->CTL |= (0x301U);
 }
 
-void output_char(UART_MODULE uartN, uint8_t val){
+void output_char(UART_MODULE uartN, char val){
     UART_TypeDef *uart_mod = GET_UART_BASE(uartN);
     uint32_t TxFF = 0;
     
@@ -64,16 +64,16 @@ void output_char(UART_MODULE uartN, uint8_t val){
         TxFF = (uart_mod->FR) & 0x20;
     } while (TxFF != 0);
 
-    uart_mod->DR = val;
+    uart_mod->DR = (uint8_t) val;
 }
 
-uint8_t read_char(UART_MODULE uartN){
+char read_char(UART_MODULE uartN){
     UART_TypeDef *uart_mod = GET_UART_BASE(uartN);
     uint32_t RxFE = 0;
 
     do {
         RxFE = (uart_mod->FR) & 0x10;
-    }   while (RxFE == 0);
+    }   while (RxFE != 0);
 
-    return (uart_mod->DR & 0xFF);
+    return (char)(uart_mod->DR & 0xFF);
 }

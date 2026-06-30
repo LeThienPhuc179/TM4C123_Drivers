@@ -1,27 +1,31 @@
 #include <stdint.h>
-#include <stdbool.h>
-
-#include "drivers/gpio_driver.h"
+#include "sys/macros.h"
 #include "drivers/uart_driver.h"
+#include "drivers/gpio_driver.h"
 
-void GPIO_F_HANDLER(void){
-	GPIO_TypeDef *gpio_f = GET_GPIO_BASE(APB, PORT_F);
-	gpio_f->ICR |= 0x10;
-}
-
-int main(void)
+void main(void)
 {
-	GPIO_Init(PORT_F, APB, 1, OUTPUT);
-	GPIO_Init(PORT_F, APB, 2, OUTPUT);
-	GPIO_Init(PORT_F, APB, 3, OUTPUT);
+    UART_CONFIGS uart_mod_configs =
+    {
+         .loopback = DISABLED,
+         .parity_enable = DISABLED,
+         .fifo_enable = DISABLED,
+         .stick_parity = DISABLED,
+         .flow_control = DISABLED,
+         .data_bits = DATA_8BIT,
+         .baud_rate = 115200,
+         .stop_bits = ONE,
+         .parity_select = EVEN,
+         .clock_source = PIOSC,
+         .high_speed = DISABLED,
+         .tx_fifo_level = TX_DEFAULT,
+         .rx_fifo_level = RX_DEFAULT,
+         .transmit_dma = DISABLED,
+         .receive_dma = DISABLED
+    };
 
-	GPIO_Init(PORT_F, APB, 4, INPUT_PULLUP);
-	GPIO_Interrupt_Init(PORT_F, 0x10, POS_EDGE);
-
-	UART0_Init(8, 44);
-
-	while (1){
-	    output_char(UART0, 0x61);
-		output_field(PORT_F,0xE,1);
-	}
+    uart_init(UART_0, PORT_A, &uart_mod_configs);
+    while (1){
+        uart_output(UART_0, 0x61);
+    }
 }

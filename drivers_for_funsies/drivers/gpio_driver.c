@@ -1,179 +1,123 @@
+#include <stdint.h>
+#include <stdarg.h>
+#include "sys/macros.h"
+#include "sys/system_ctrl.h"
+#include "registers/gpio.h"
 #include "gpio_driver.h"
 
-#include <stdint.h>
-#include <stdbool.h>
-#include <stddef.h> 
 
-//TODO: WRITE PROPER ASSERT() STATEMENTS TO CHECK THE ARGUMENTS
-
-static inline GPIO_TypeDef* GET_GPIO_BASE(PORT_TYPE type, GPIO_PORT port){
-    GPIO_TypeDef *base_addr = NULL;
-    if (type == AHB){
-        base_addr = AHB_TABLE[port];
-    } else {
-        base_addr = APB_TABLE[port];
-    }
-    return base_addr;
+static GPIO_t * const LEGACY_GPIO_TABLE[] =
+{
+    [PORT_A] = (GPIO_t *)0x40004000,
+    [PORT_B] = (GPIO_t *)0x40005000,
+    [PORT_C] = (GPIO_t *)0x40006000,
+    [PORT_D] = (GPIO_t *)0x40007000,
+    [PORT_E] = (GPIO_t *)0x40024000,
+    [PORT_F] = (GPIO_t *)0x40025000
 };
 
+static GPIO_t * const HIGHPERF_GPIO_TABLE[] =
+{
+    [PORT_A] = (GPIO_t *)0x40058000,
+    [PORT_C] = (GPIO_t *)0x4005A000,
+    [PORT_B] = (GPIO_t *)0x40059000,
+    [PORT_D] = (GPIO_t *)0x4005B000,
+    [PORT_E] = (GPIO_t *)0x4005C000,
+    [PORT_F] = (GPIO_t *)0x4005D000
+};
+
+static inline GPIO_t *
+get_gpio_base_addr (GPIO_PORTS port)
+{
+    if (__USE_LEGACY_GPIO_APERATURE__ == true)
+        return LEGACY_GPIO_TABLE[port];
+    else
+        return HIGHPERF_GPIO_TABLE[port];
+}
 
 void
-GPIO_Init(GPIO_PORT port, PORT_TYPE type, uint8_t pin, PIN_DIR direction){
-    (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + RCGCGPIO))) |= (1U << port);
-   
-    uint32_t PR_GPIO = NULL;
-    do {PR_GPIO = (*((volatile uint32_t *)(SYS_CONTROL_BASE_ADDR + PRGPIO))) & (1U << port); } while (PR_GPIO == 0);
+gpio_init (GPIO_PORTS port, const GPIO_CONFIGS * configs, ...)
+{
+    enable_clock (GPIO, port);
 
-    GPIO_TypeDef *gpio_port = GET_GPIO_BASE(type, port);
-    gpio_port->DEN |= (1U << pin);
+    GPIODIR _dir = {};
+    GPIOAFSEL _afsel = {};
+    GPIOPUR _pue = {};
+    GPIOPDR _pde = {};
+    GPIODEN _den = {};
+    GPIOAMSEL _amsel = {};
+    GPIOPCTL _pctl = {};
+    GPIOADCCTL _adcen = {};
+    GPIODMACTL _dmaen = {};
 
-    if (direction != OUTPUT){
-        if (direction == INPUT){
-            //Configure the pin as Input
-            gpio_port->DIR &= ~(1U << pin); 
-        } else {
+    const GPIO_CONFIGS * curr = configs;
+    uint8_t pin;
 
-            gpio_port->DIR &= ~(1U << pin);
-            if (direction == INPUT_PULLUP){
-                //Configure PULL_UP
-                gpio_port -> PUR |= (1U << pin);
+    va_list args;
+    va_start (args, configs);
 
-            } else if (direction == INPUT_PULLDOWN){
-                //Configure PULL_DOWN
-                gpio_port -> PDR |= (1U << pin);
-            }
+    while (curr != NULL)
+    {
+        pin = curr->pin;
+        if (pin >= 8)
+        {
+            curr = va_arg (args, const GPIO_CONFIGS *);
+            continue;
         }
 
-    } else {
-        // Configure the pin as Output
-        gpio_port->DIR |= (1U << pin);
-    }
-    return;
-}
-
-
-
-void GPIO_Interrupt_Init(GPIO_PORT port, uint8_t mask, INT_ATTR attr){
-    GPIO_TypeDef *gpio_port = GET_GPIO_BASE(APB, port);
-    gpio_port -> IM &= ~mask;
-    gpio_port -> IS &= ~mask;
-    if (attr == BOTH_EDGE){
-        gpio_port -> IBE |= mask;
-        
-    } else {
-        gpio_port -> IBE &= ~mask;
-        if (attr == POS_EDGE){
-            gpio_port -> IEV |= mask;
-            
-        } else {
-            gpio_port -> IEV &= ~mask;
-            
+        _dir.DIR |= (curr->direction << pin);
+        _afsel.AFSEL |= (curr->alternate_function << pin);
+        _pue.PUE |= (curr->pullup_resistor << pin);
+        _pde.PDE |= (curr->pulldown_resistor << pin);
+        _den.DEN |= (curr->digital << pin);
+        _amsel.AMSEL |= (curr->analog << pin);
+        switch (pin)
+        {
+        case 0: _pctl.PMC0 |= curr->port_control; break;
+        case 1: _pctl.PMC1 |= curr->port_control; break;
+        case 2: _pctl.PMC2 |= curr->port_control; break;
+        case 3: _pctl.PMC3 |= curr->port_control; break;
+        case 4: _pctl.PMC4 |= curr->port_control; break;
+        case 5: _pctl.PMC5 |= curr->port_control; break;
+        case 6: _pctl.PMC6 |= curr->port_control; break;
+        case 7: _pctl.PMC7 |= curr->port_control; break;
+        default: break;
         }
-    }
-    gpio_port -> IM |= mask;
+        _adcen.ADCEN |= (curr->adc << pin);
+        _dmaen.DMAEN |= (curr->dma << pin);
 
-    if (port != PORT_F){ 
-        (*((volatile uint32_t *)(CORE_PERIPH_BASE_ADDR + EN0))) |= (1U << port);
-        
-    } else {
-        (*((volatile uint32_t *)(CORE_PERIPH_BASE_ADDR + EN0))) |= (1U << 30);
+        curr = va_arg (args, const GPIO_CONFIGS *);
     }
 
+    va_end (args);
+
+    GPIO_t * gpio_port = get_gpio_base_addr (port);
+
+    gpio_port->direction = _dir;
+    gpio_port->alt_function_select = _afsel;
+    gpio_port->pull_up_select = _pue;
+    gpio_port->pull_down_select = _pde;
+    gpio_port->digital_enable = _den;
+    gpio_port->analog_mode_select = _amsel;
+    gpio_port->port_control = _pctl;
+    gpio_port->adc_control = _adcen;
+    gpio_port->dma_control = _dmaen;
 }
 
-
-
-//APB READ
-uint8_t read_pin(GPIO_PORT port, uint8_t pin){
-    GPIO_TypeDef *gpio_port = GET_GPIO_BASE(APB, port);
-    return (uint8_t)(((gpio_port->DR[1U<<pin]) >> pin) & 0x1);
+uint8_t
+gpio_read (GPIO_PORTS port, uint16_t pin_mask)
+{
+    GPIO_t * gpio_port = get_gpio_base_addr (port);
+    return gpio_port->data.DATA[(pin_mask << 2)];
 }
-
-uint8_t read_port(GPIO_PORT port){
-    GPIO_TypeDef *gpio_port = GET_GPIO_BASE(APB, port);
-    return (uint8_t)(gpio_port->DR[255]);
-}
-
-uint8_t read_field(GPIO_PORT port, uint8_t mask){
-    GPIO_TypeDef *gpio_port = GET_GPIO_BASE(APB, port);
-    return (uint8_t)(gpio_port->DR[mask]);
-}
-
-
-//AHB READ
-uint8_t read_pin_AHB(GPIO_PORT port, uint8_t pin){
-    GPIO_TypeDef *gpio_port = GET_GPIO_BASE(AHB, port);
-    return (uint8_t)(((gpio_port->DR[1U<<pin]) >> pin) & 0x1);
-}
-
-uint8_t read_port_AHB(GPIO_PORT port){
-    GPIO_TypeDef *gpio_port = GET_GPIO_BASE(AHB, port);
-    return (uint8_t)(gpio_port->DR[255]);
-}
-
-uint8_t read_field_AHB(GPIO_PORT port, uint8_t mask){
-    GPIO_TypeDef *gpio_port = GET_GPIO_BASE(AHB, port);
-    return (uint8_t)(gpio_port->DR[mask]);
-}
-
-
-
-
-void 
-output_pin(GPIO_PORT port, uint8_t pin, uint8_t val){
-    GPIO_TypeDef *gpio_port = GET_GPIO_BASE(APB, port);
-    if (val == 0){
-        gpio_port->DR[1U << pin] = 0x00;
-    } else {
-        gpio_port->DR[1U << pin] = 0xFF;
-    }    
-}
-
-
-void 
-output_port(GPIO_PORT port, uint8_t val){
-    GPIO_TypeDef *gpio_port = GET_GPIO_BASE(APB, port);
-    gpio_port->DR[255] = 0x00;
-    gpio_port->DR[255] |= val;
-}
-
 
 void
-output_field(GPIO_PORT port, uint8_t mask, uint8_t val){
-    GPIO_TypeDef *gpio_port = GET_GPIO_BASE(APB, port);
-    if (val == 0){
-        gpio_port->DR[mask] = 0x00;
-    } else {
-        gpio_port->DR[mask] = 0xFF;
-    }    
+gpio_write (GPIO_PORTS port, uint16_t pin_mask, uint8_t data)
+{
+    GPIO_t * gpio_port = get_gpio_base_addr (port);
+    gpio_port->data.DATA[(pin_mask << 2)] = data;
 }
 
 
-void 
-output_pin_AHB(GPIO_PORT port, uint8_t pin, uint8_t val){
-    GPIO_TypeDef *gpio_port = GET_GPIO_BASE(AHB, port);
-    if (val == 0){
-        gpio_port->DR[1U << pin] = 0x00;
-    } else {
-        gpio_port->DR[1U << pin] = 0xFF;
-    }    
-}
 
 
-void 
-output_port_AHB(GPIO_PORT port, uint8_t val){
-    GPIO_TypeDef *gpio_port = GET_GPIO_BASE(AHB, port);
-    gpio_port->DR[255] = 0x00;
-    gpio_port->DR[255] |= val;
-}
-
-
-void
-output_field_AHB(GPIO_PORT port, uint8_t mask, uint8_t val){
-    GPIO_TypeDef *gpio_port = GET_GPIO_BASE(AHB, port);
-    if (val == 0){
-        gpio_port->DR[mask] = 0x00;
-    } else {
-        gpio_port->DR[mask] = 0xFF;
-    }    
-}
